@@ -272,7 +272,7 @@ class TetrisGame:
 
         # Enhanced reward structure
         agg_height_bin, holes_bin, _ = self.get_state_features()
-        reward = 1 + (lines_cleared ** 2) * self.cols - (holes_bin * 2) - (agg_height_bin * 0.5) # Penalize for height
+        reward = 1 + (lines_cleared ** 2) * self.cols - (holes_bin * 2) - (agg_height_bin ** 2) # Penalize heavily for height
         if self.game_over:
             reward = -10 # Penalty for losing
 
