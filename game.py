@@ -293,12 +293,21 @@ class TetrisGame:
         holes = 0
         bumpiness = 0
 
-        for c in range(self.cols):
-            col_holes = 0
-            for r in range(self.rows - heights[c] + 1, self.rows):
-                if not self.grid[r][c]:
-                    col_holes += 1
-            holes += col_holes
+        for r in range(self.rows):
+            row_holes = 0
+            first_block = -1
+            last_block = -1
+            for c in range(self.cols):
+                if self.grid[r][c]:
+                    if first_block == -1:
+                        first_block = c
+                    last_block = c
+
+            if first_block != -1:
+                for c in range(first_block, last_block):
+                    if not self.grid[r][c]:
+                        row_holes += 1
+            holes += row_holes
 
         for c in range(self.cols - 1):
             bumpiness += abs(heights[c] - heights[c+1])
