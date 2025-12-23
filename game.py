@@ -269,7 +269,8 @@ class TetrisGame:
         self.update(self.FALL_INTERVAL)
 
         # Enhanced reward structure
-        reward = 1 + (lines_cleared ** 2) * self.cols # Reward for surviving + bonus for clearing lines
+        _, holes_bin, _ = self.get_state_features()
+        reward = 1 + (lines_cleared ** 2) * self.cols - (holes_bin * 2) # Penalize for holes
         if self.game_over:
             reward = -10 # Penalty for losing
 
