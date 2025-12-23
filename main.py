@@ -116,7 +116,7 @@ def run_training_mode():
     print("Training mode started.")
     game = TetrisGame(cols=10, rows=20)
     state_dims = (10, 10, 10)  # agg_height, holes, bumpiness
-    action_size = 6
+    action_size = 7
     agent = RLAgent(state_dims, action_size)
     agent.train(game, episodes=500000)
     print("Training finished.")
@@ -125,7 +125,7 @@ def run_execution_mode():
     print("Execution mode started.")
     game = TetrisGame(cols=10, rows=20)
     state_dims = (10, 10, 10)
-    action_size = 6
+    action_size = 7
     agent = RLAgent(state_dims, action_size)
     agent.load_model()
 
