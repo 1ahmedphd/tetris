@@ -20,7 +20,7 @@ class RLAgent:
 
     def learn(self, state_features, action, reward, next_state_features, done):
         old_value = self.q_table[state_features][action]
-        next_max = np.max(self.q_table[next_state_features])
+        next_max = np.max(self.q_table[next_state_features]) if not done else 0
 
         new_value = (1 - self.learning_rate) * old_value + self.learning_rate * (reward + self.discount_factor * next_max)
         self.q_table[state_features][action] = new_value

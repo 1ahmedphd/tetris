@@ -264,6 +264,8 @@ class TetrisGame:
             self.hold()
         elif action == 5:
             lines_cleared = self.hard_drop()
+        elif action == 6: # Do nothing
+            pass
 
         # Update game logic
         self.update(self.FALL_INTERVAL)
