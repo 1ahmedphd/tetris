@@ -243,41 +243,6 @@ class TetrisGame:
             'game_over': self.game_over
         }
 
-    def step(self, action):
-        """
-        Takes an action from the AI and updates the game state.
-        Returns the new state, reward, and whether the game is over.
-        """
-        lines_cleared = 0
-        # Actions could be defined as: 0: left, 1: right, 2: rotate, 3: down, 4: hold, 5: hard_drop
-        if action == 0:
-            self.move(-1)
-        elif action == 1:
-            self.move(1)
-        elif action == 2:
-            self.rotate()
-        elif action == 3: # soft drop
-             self.soft_drop_active = True
-             self.update(self.FALL_INTERVAL_SOFT * 2) # Simulate a small time step for the drop
-             self.soft_drop_active = False
-        elif action == 4:
-            self.hold()
-        elif action == 5:
-            lines_cleared = self.hard_drop()
-        elif action == 6: # Do nothing
-            pass
-
-        # Update game logic
-        self.update(self.FALL_INTERVAL)
-
-        # Enhanced reward structure
-        agg_height_bin, holes_bin, _ = self.get_state_features()
-        reward = 1 + (lines_cleared ** 2) * self.cols - (holes_bin * 2) - (agg_height_bin ** 2) # Penalize heavily for height
-        if self.game_over:
-            reward = -10 # Penalty for losing
-
-        return self.get_state(), reward, self.game_over
-
     def reset(self):
         """Resets the game to its initial state."""
         self.restart_game()
@@ -295,28 +260,15 @@ class TetrisGame:
         holes = 0
         bumpiness = 0
 
-        for r in range(self.rows):
-            row_holes = 0
-            first_block = -1
-            last_block = -1
-            for c in range(self.cols):
+        for c in range(self.cols):
+            found_block = False
+            for r in range(self.rows):
                 if self.grid[r][c]:
-                    if first_block == -1:
-                        first_block = c
-                    last_block = c
-
-            if first_block != -1:
-                for c in range(first_block, last_block):
-                    if not self.grid[r][c]:
-                        row_holes += 1
-            holes += row_holes
+                    found_block = True
+                elif found_block:
+                    holes += 1
 
         for c in range(self.cols - 1):
             bumpiness += abs(heights[c] - heights[c+1])
 
-        # Discretize features into bins
-        agg_height_bin = min(agg_height // 20, 9) # 10 bins
-        holes_bin = min(holes // 5, 9) # 10 bins
-        bumpiness_bin = min(bumpiness // 10, 9) # 10 bins
-
-        return (agg_height_bin, holes_bin, bumpiness_bin)
+        return agg_height, holes, bumpiness
