@@ -50,7 +50,7 @@ def find_best_move(game):
                 sim_game.lock_piece(sim_piece)
 
                 agg_height, holes, bumpiness = sim_game.get_state_features()
-                score = -2 * agg_height - 100 * holes - 10 * bumpiness
+                score = -2 * agg_height - 100 * holes - 10 * bumpiness + 5 # Add a small bonus for using the held piece
 
                 if score > best_score:
                     best_score = score
