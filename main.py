@@ -3,15 +3,13 @@ import pygame._sdl2
 import argparse
 from game import TetrisGame
 from tetrominos import Tetromino
-from ai_agent import RLAgent
+from heuristic_ai import find_best_move
 
 def main(mode):
     if mode == 'human':
         run_human_mode()
-    elif mode == 'training':
-        run_training_mode()
-    elif mode == 'execution':
-        run_execution_mode()
+    elif mode == 'ai':
+        run_ai_mode()
     else:
         print(f"Unknown mode: {mode}")
 
@@ -131,37 +129,57 @@ def run_execution_mode():
 
     # Visualization for execution
     pygame.init()
+
     screen = pygame.display.set_mode((1280, 720), pygame.RESIZABLE)
     window = pygame._sdl2.Window.from_display_module()
     window.maximize()
-    pygame.display.set_caption("Tetris - Execution Mode")
+    pygame.display.set_caption("Tetris - AI Mode")
+
     game_rect = pygame.Rect(0, 0, 400, 800)
     game_rect.center = (screen.get_width() // 2, screen.get_height() // 2)
+
     CELL_SIZE = 40
+    cols = game_rect.width // CELL_SIZE
+    rows = game_rect.height // CELL_SIZE
+
+    game = TetrisGame(cols, rows)
 
     clock = pygame.time.Clock()
     running = True
+    while running:
+        dt = clock.tick(10) / 1000.0 # Slow down for visualization
 
-    game.reset()
-    state_features = game.get_state_features()
-    while running and not game.game_over:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
 
-        action = agent.choose_action(state_features)
-        _, _, done = game.step(action)
-        state_features = game.get_state_features()
+        if not game.game_over:
+            rotation, col, use_hold = find_best_move(game)
+
+            if use_hold:
+                game.hold()
+
+            for _ in range(rotation):
+                game.rotate()
+
+            current_col = game.current_piece.position[0]
+            move = col - current_col
+            for _ in range(abs(move)):
+                game.move(1 if move > 0 else -1)
+
+            game.hard_drop()
+
+        game.update(dt)
 
         screen.fill((30, 30, 30))
         draw_game(screen, game, game_rect, CELL_SIZE)
+
+        if game.game_over:
+            overlay = pygame.Surface((game_rect.width, game_rect.height), pygame.SRCALPHA)
+            overlay.fill((0, 0, 0, 180))
+            screen.blit(overlay, (game_rect.left, game_rect.top))
+
         pygame.display.flip()
-
-        clock.tick(10) # Control game speed for visualization
-
-        if done:
-            print("Game over. Final Score:", game.score)
-            running = False
 
     pygame.quit()
 
@@ -283,8 +301,8 @@ def draw_preview_shape(screen, shape_type, colors, x, y, cell_size):
                 pygame.draw.rect(screen, (0,0,0), rect, 1)
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Tetris AI Training Lab")
-    parser.add_argument('--mode', type=str, default='human', choices=['human', 'training', 'execution'],
+    parser = argparse.ArgumentParser(description="Tetris AI")
+    parser.add_argument('--mode', type=str, default='human', choices=['human', 'ai'],
                         help='Mode to run the game in.')
     args = parser.parse_args()
     main(args.mode)
