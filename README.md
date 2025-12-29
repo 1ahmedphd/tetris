@@ -6,8 +6,8 @@ This project is a Python-based Tetris game that can be played by a human or by a
 
 1.  **Clone the repository:**
     ```bash
-    git clone <repository_url>
-    cd <repository_folder>
+    git clone https://github.com/1ahmedphd/tetris.git
+    cd tetris
     ```
 
 2.  **Install dependencies:**
